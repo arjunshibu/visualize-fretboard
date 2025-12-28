@@ -1,0 +1,283 @@
+.fretboard {
+  --fret-width: min(64px, calc((100vw - 120px) / 26));
+  --note-size: calc(var(--fret-width) * 0.625);
+  --row-height: calc(var(--fret-width) * 0.8125);
+  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  animation: fadeIn 0.5s ease-out;
+  width: 100%;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Fret Numbers Row */
+.fret-numbers {
+  display: flex;
+  padding-left: 0;
+}
+
+.open-fret-spacer {
+  width: var(--fret-width);
+  flex-shrink: 0;
+}
+
+.nut-spacer {
+  width: 8px;
+  flex-shrink: 0;
+}
+
+.fret-number {
+  width: var(--fret-width);
+  flex-shrink: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 1.2vw, 0.8rem);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Fretboard Row (labels + body) */
+.fretboard-row {
+  display: flex;
+  align-items: stretch;
+}
+
+/* Fretboard Body */
+.fretboard-body {
+  display: flex;
+  position: relative;
+  background-color: var(--fretboard-bg);
+  border-radius: var(--radius-md);
+  box-shadow: 
+    inset 0 1px 3px rgba(0, 0, 0, 0.1),
+    0 2px 8px var(--shadow-color);
+}
+
+/* Open Strings Section (fret 0) */
+.open-strings {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.open-note-cell {
+  width: var(--fret-width);
+  height: var(--row-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Nut */
+.nut {
+  width: 6px;
+  flex-shrink: 0;
+  background-color: var(--nut-color);
+  border-radius: var(--radius-sm);
+}
+
+/* Frets Container */
+.frets-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Fret Markers Row (below fretboard) */
+.fret-markers-row {
+  display: flex;
+  padding-top: var(--spacing-sm);
+}
+
+.fret-marker-cell {
+  width: var(--fret-width);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+}
+
+.marker {
+  width: clamp(6px, 1vw, 10px);
+  height: clamp(6px, 1vw, 10px);
+  border-radius: 50%;
+  background-color: var(--text-muted);
+}
+
+.marker-group {
+  display: flex;
+  gap: 6px;
+}
+
+/* Strings */
+.strings {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.string-row {
+  position: relative;
+  height: var(--row-height);
+  display: flex;
+  align-items: center;
+}
+
+.string-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: var(--string-color);
+  border-radius: 2px;
+  z-index: 1;
+  /* Base thickness will be set inline, but we add minimum */
+  min-height: 2px;
+}
+
+.notes-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+}
+
+/* Fret Cells */
+.fret-cell {
+  width: var(--fret-width);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Notes */
+.note {
+  width: var(--note-size);
+  height: var(--note-size);
+  border-radius: 50%;
+  border: none;
+  background-color: var(--note-bg);
+  color: var(--note-text);
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 1.4vw, 0.85rem);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    opacity var(--transition-normal),
+    box-shadow var(--transition-fast);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.note:hover {
+  transform: scale(1.15);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+.note:active {
+  transform: scale(0.95);
+}
+
+.note.highlighted {
+  background-color: var(--note-highlight);
+  color: var(--note-highlight-text);
+  transform: scale(1.1);
+  box-shadow: 
+    0 0 0 3px var(--note-highlight),
+    0 0 16px var(--note-highlight),
+    0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.note.highlighted:hover {
+  transform: scale(1.2);
+}
+
+.note.dimmed {
+  opacity: 0.15;
+}
+
+.note.dimmed:hover {
+  opacity: 0.5;
+  transform: scale(1.1);
+}
+
+/* Fret Dividers */
+.fret-wires {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.fret-wire-cell {
+  width: var(--fret-width);
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.fret-wire {
+  width: 3px;
+  height: 100%;
+  background-color: var(--fret-wire);
+  border-radius: 2px;
+}
+
+/* Left-handed adjustments */
+.left .fret-numbers {
+  flex-direction: row-reverse;
+}
+
+.left .fretboard-row {
+  flex-direction: row-reverse;
+}
+
+.left .notes-row {
+  flex-direction: row-reverse;
+}
+
+.left .fret-markers-row {
+  flex-direction: row-reverse;
+}
+
+.left .fret-wires {
+  flex-direction: row-reverse;
+}
+
+.left .fret-wire-cell {
+  justify-content: flex-start;
+}
+
+/* Responsive adjustments - smaller minimum sizes for mobile */
+@media (max-width: 480px) {
+  .fretboard {
+    --fret-width: calc((100vw - 80px) / 26);
+    padding: var(--spacing-sm);
+  }
+}
+

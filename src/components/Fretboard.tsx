@@ -1,0 +1,139 @@
+import { useMemo } from 'react';
+import {
+  TOTAL_FRETS,
+  TOTAL_STRINGS,
+  FRET_MARKERS,
+  DOUBLE_FRET_MARKERS,
+  getNoteAtPosition,
+} from '../utils/notes';
+import type { Note, Handedness } from '../utils/notes';
+import './Fretboard.css';
+
+interface FretboardProps {
+  selectedNote: Note | null;
+  onNoteClick: (note: Note) => void;
+  handedness: Handedness;
+}
+
+export function Fretboard({ selectedNote, onNoteClick, handedness }: FretboardProps) {
+  // Frets 1-24 (the actual frets after the nut)
+  const frets = useMemo(() => 
+    Array.from({ length: TOTAL_FRETS }, (_, i) => i + 1),
+    []
+  );
+
+  // Generate string indices (0 = low E, 5 = high E)
+  // For display: we reverse so high E (index 5) is at top
+  const strings = useMemo(() => 
+    Array.from({ length: TOTAL_STRINGS }, (_, i) => i).reverse(),
+    []
+  );
+
+  const renderNote = (stringIndex: number, fret: number) => {
+    const note = getNoteAtPosition(stringIndex, fret);
+    const isHighlighted = selectedNote === note;
+    const isDimmed = selectedNote !== null && !isHighlighted;
+
+    return (
+      <button
+        className={`note ${isHighlighted ? 'highlighted' : ''} ${isDimmed ? 'dimmed' : ''}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onNoteClick(note);
+        }}
+        aria-label={`${note} on string ${stringIndex + 1}, fret ${fret}`}
+      >
+        {note}
+      </button>
+    );
+  };
+
+  return (
+    <div className={`fretboard ${handedness}`}>
+      {/* Fret numbers row */}
+      <div className="fret-numbers">
+        <div className="open-fret-spacer"></div>
+        <div className="nut-spacer"></div>
+        {frets.map(fret => (
+          <div key={fret} className="fret-number">
+            {fret}
+          </div>
+        ))}
+      </div>
+
+      {/* Fretboard body */}
+      <div className="fretboard-row">
+        {/* Open strings section (fret 0) */}
+        <div className="open-strings">
+          {strings.map(stringIndex => (
+            <div key={stringIndex} className="open-note-cell">
+              {renderNote(stringIndex, 0)}
+            </div>
+          ))}
+        </div>
+
+        {/* Nut */}
+        <div className="nut"></div>
+
+        {/* Fretboard body (frets 1-24) */}
+        <div className="fretboard-body">
+          {/* Fret columns container */}
+          <div className="frets-container">
+            {/* Strings with notes */}
+            <div className="strings">
+              {strings.map(stringIndex => (
+                <div key={stringIndex} className="string-row">
+                  {/* String line */}
+                  <div 
+                    className="string-line"
+                    style={{
+                      height: `${2 + (5 - stringIndex) * 0.8}px`
+                    }}
+                  ></div>
+                  
+                  {/* Notes on this string */}
+                  <div className="notes-row">
+                    {frets.map(fret => (
+                      <div key={fret} className="fret-cell">
+                        {renderNote(stringIndex, fret)}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Fret wires */}
+            <div className="fret-wires">
+              {frets.map(fret => (
+                <div key={fret} className="fret-wire-cell">
+                  <div className="fret-wire"></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Fret markers row (below fretboard) */}
+      <div className="fret-markers-row">
+        <div className="open-fret-spacer"></div>
+        <div className="nut-spacer"></div>
+        {frets.map(fret => (
+          <div key={fret} className="fret-marker-cell">
+            {FRET_MARKERS.includes(fret) && (
+              DOUBLE_FRET_MARKERS.includes(fret) ? (
+                <div className="marker-group">
+                  <div className="marker"></div>
+                  <div className="marker"></div>
+                </div>
+              ) : (
+                <div className="marker"></div>
+              )
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
