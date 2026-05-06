@@ -3,12 +3,15 @@ import { useTheme } from './hooks/useTheme';
 import { useHandedness } from './hooks/useHandedness';
 import { Fretboard } from './components/Fretboard';
 import { NotePalette } from './components/NotePalette';
+import { TuningPalette } from './components/TuningPalette';
+import { useTuning } from './hooks/useTuning';
 import type { Note } from './utils/notes';
 import './App.css';
 
 function App() {
   const { theme, toggleTheme } = useTheme();
   const { handedness, setHandedness } = useHandedness();
+  const { tuning, setStringTuning, resetTuning } = useTuning();
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
 
   const handleNoteClick = useCallback((note: Note) => {
@@ -85,14 +88,24 @@ function App() {
             selectedNote={selectedNote}
             onNoteClick={handleNoteClick}
             handedness={handedness}
+            tuning={tuning}
           />
         </div>
         
-        <NotePalette
-          selectedNote={selectedNote}
-          onNoteClick={handleNoteClick}
-          onClick={(e: React.MouseEvent) => e.stopPropagation()}
-        />
+        <div className="palettes-container">
+          <NotePalette
+            selectedNote={selectedNote}
+            onNoteClick={handleNoteClick}
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+          />
+
+          <TuningPalette
+            tuning={tuning}
+            onTuningChange={setStringTuning}
+            onReset={resetTuning}
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+          />
+        </div>
 
         <p className="hint">
           Click any note to highlight all its positions • Press <kbd>Esc</kbd> to clear

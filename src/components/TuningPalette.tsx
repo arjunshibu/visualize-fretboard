@@ -1,0 +1,55 @@
+import { NOTES } from '../utils/notes';
+import type { Note } from '../utils/notes';
+import './TuningPalette.css';
+
+interface TuningPaletteProps {
+  tuning: Note[];
+  onTuningChange: (stringIndex: number, note: Note) => void;
+  onReset: () => void;
+  onClick?: (e: React.MouseEvent) => void;
+}
+
+export function TuningPalette({ tuning, onTuningChange, onReset, onClick }: TuningPaletteProps) {
+  // Strings are 1-indexed for display (1 is high E, 6 is low E)
+  // Our internal index 0 is low E (6th string), 5 is high E (1st string)
+  const stringsDisplay = [
+    { label: '6', index: 0 },
+    { label: '5', index: 1 },
+    { label: '4', index: 2 },
+    { label: '3', index: 3 },
+    { label: '2', index: 4 },
+    { label: '1', index: 5 },
+  ];
+
+  return (
+    <div className="tuning-palette" onClick={onClick}>
+      <span className="palette-label">Tuning</span>
+      <div className="tuning-controls">
+        {stringsDisplay.map(({ label, index }) => (
+          <div key={index} className="tuning-string">
+            <label htmlFor={`string-${index}`} className="tuning-string-label">{label}</label>
+            <select
+              id={`string-${index}`}
+              className="tuning-select"
+              value={tuning[index]}
+              onChange={(e) => onTuningChange(index, e.target.value as Note)}
+            >
+              {NOTES.map(note => (
+                <option key={note} value={note}>{note}</option>
+              ))}
+            </select>
+          </div>
+        ))}
+      </div>
+      <button className="reset-tuning" title="Reset Tuning" aria-label="Reset Tuning" onClick={(e) => {
+        e.stopPropagation();
+        onReset();
+      }}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </button>
+    </div>
+  );
+}

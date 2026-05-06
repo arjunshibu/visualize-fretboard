@@ -24,8 +24,8 @@ export interface FretPosition {
 /**
  * Get the note at a specific string and fret position
  */
-export function getNoteAtPosition(stringIndex: number, fret: number): Note {
-  const openNote = STANDARD_TUNING[stringIndex];
+export function getNoteAtPosition(stringIndex: number, fret: number, tuning: Note[] = STANDARD_TUNING): Note {
+  const openNote = tuning[stringIndex];
   const openNoteIndex = NOTES.indexOf(openNote);
   const noteIndex = (openNoteIndex + fret) % 12;
   return NOTES[noteIndex];
@@ -34,7 +34,7 @@ export function getNoteAtPosition(stringIndex: number, fret: number): Note {
 /**
  * Generate all fret positions for the entire fretboard
  */
-export function generateFretboard(): FretPosition[] {
+export function generateFretboard(tuning: Note[] = STANDARD_TUNING): FretPosition[] {
   const positions: FretPosition[] = [];
   
   for (let string = 0; string < TOTAL_STRINGS; string++) {
@@ -42,7 +42,7 @@ export function generateFretboard(): FretPosition[] {
       positions.push({
         string,
         fret,
-        note: getNoteAtPosition(string, fret),
+        note: getNoteAtPosition(string, fret, tuning),
       });
     }
   }
@@ -53,7 +53,7 @@ export function generateFretboard(): FretPosition[] {
 /**
  * Get all positions of a specific note on the fretboard
  */
-export function getPositionsForNote(note: Note): FretPosition[] {
-  return generateFretboard().filter(pos => pos.note === note);
+export function getPositionsForNote(note: Note, tuning: Note[] = STANDARD_TUNING): FretPosition[] {
+  return generateFretboard(tuning).filter(pos => pos.note === note);
 }
 

@@ -115,6 +115,14 @@
   width: 100%;
 }
 
+.palettes-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  align-items: center;
+  width: 100%;
+}
+
 .placeholder {
   color: var(--text-muted);
   font-style: italic;

@@ -27,7 +27,7 @@ export function NotePalette({ selectedNote, onNoteClick, onClick }: NotePaletteP
         ))}
       </div>
       {selectedNote && (
-        <button className="clear-selection" onClick={(e) => {
+        <button className="clear-selection" title="Clear Selection" aria-label="Clear Selection" onClick={(e) => {
           e.stopPropagation();
           onNoteClick(selectedNote);
         }}>
@@ -35,7 +35,6 @@ export function NotePalette({ selectedNote, onNoteClick, onClick }: NotePaletteP
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
-          Clear
         </button>
       )}
     </div>

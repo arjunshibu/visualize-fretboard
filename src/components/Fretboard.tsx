@@ -13,9 +13,10 @@ interface FretboardProps {
   selectedNote: Note | null;
   onNoteClick: (note: Note) => void;
   handedness: Handedness;
+  tuning: Note[];
 }
 
-export function Fretboard({ selectedNote, onNoteClick, handedness }: FretboardProps) {
+export function Fretboard({ selectedNote, onNoteClick, handedness, tuning }: FretboardProps) {
   // Frets 1-24 (the actual frets after the nut)
   const frets = useMemo(() => 
     Array.from({ length: TOTAL_FRETS }, (_, i) => i + 1),
@@ -30,7 +31,7 @@ export function Fretboard({ selectedNote, onNoteClick, handedness }: FretboardPr
   );
 
   const renderNote = (stringIndex: number, fret: number) => {
-    const note = getNoteAtPosition(stringIndex, fret);
+    const note = getNoteAtPosition(stringIndex, fret, tuning);
     const isHighlighted = selectedNote === note;
     const isDimmed = selectedNote !== null && !isHighlighted;
 
