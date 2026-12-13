@@ -4,22 +4,32 @@ import { useHandedness } from './hooks/useHandedness';
 import { Fretboard } from './components/Fretboard';
 import { NotePalette } from './components/NotePalette';
 import { TuningPalette } from './components/TuningPalette';
+import { ScalePalette } from './components/ScalePalette';
 import { useTuning } from './hooks/useTuning';
-import type { Note } from './utils/notes';
+import type { Note, Highlight } from './utils/notes';
+import { getScaleNotes } from './utils/scales';
 import './App.css';
 
 function App() {
   const { theme, toggleTheme } = useTheme();
   const { handedness, setHandedness } = useHandedness();
   const { tuning, setStringTuning, resetTuning, applyTuning } = useTuning();
-  const [selectedNote, setSelectedNote] = useState<Note | null>(null);
+  const [highlight, setHighlight] = useState<Highlight>(null);
 
   const handleNoteClick = useCallback((note: Note) => {
-    setSelectedNote(prev => prev === note ? null : note);
+    setHighlight(prev => (prev?.kind === 'note' && prev.note === note) ? null : { kind: 'note', note });
+  }, []);
+
+  const handleScaleChange = useCallback((root: Note, scaleId: string | null) => {
+    if (!scaleId) {
+      setHighlight(null);
+      return;
+    }
+    setHighlight({ kind: 'scale', root, scaleId, notes: getScaleNotes(root, scaleId) });
   }, []);
 
   const clearSelection = useCallback(() => {
-    setSelectedNote(null);
+    setHighlight(null);
   }, []);
 
   // Keyboard shortcuts
@@ -85,17 +95,23 @@ function App() {
       <main className="main">
         <div className="fretboard-container">
           <Fretboard
-            selectedNote={selectedNote}
+            highlight={highlight}
             onNoteClick={handleNoteClick}
             handedness={handedness}
             tuning={tuning}
           />
         </div>
-        
+
         <div className="palettes-container">
           <NotePalette
-            selectedNote={selectedNote}
+            selectedNote={highlight?.kind === 'note' ? highlight.note : null}
             onNoteClick={handleNoteClick}
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+          />
+
+          <ScalePalette
+            activeScaleId={highlight?.kind === 'scale' ? highlight.scaleId : null}
+            onChange={handleScaleChange}
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           />
 
@@ -109,7 +125,7 @@ function App() {
         </div>
 
         <p className="hint">
-          Click any note to highlight all its positions • Press <kbd>Esc</kbd> to clear
+          Click any note or pick a scale to highlight its positions • Press <kbd>Esc</kbd> to clear
         </p>
       </main>
     </div>

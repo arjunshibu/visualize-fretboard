@@ -46,10 +46,12 @@
   --note-text: #ffffff;
   --note-highlight: #e85d04;
   --note-highlight-text: #ffffff;
-  
+  --note-root: #2a9d5c;
+  --note-root-text: #ffffff;
+
   --accent: #e85d04;
   --accent-hover: #d45203;
-  
+
   --border-color: #d4d0cc;
   --shadow-color: rgba(26, 24, 22, 0.1);
 }
@@ -74,10 +76,12 @@
   --note-text: #ffffff;
   --note-highlight: #ff7b29;
   --note-highlight-text: #ffffff;
-  
+  --note-root: #39b56f;
+  --note-root-text: #ffffff;
+
   --accent: #ff7b29;
   --accent-hover: #ff9149;
-  
+
   --border-color: #3a3836;
   --shadow-color: rgba(0, 0, 0, 0.3);
 }

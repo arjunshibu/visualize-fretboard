@@ -213,6 +213,15 @@
   transform: scale(1.2);
 }
 
+.note.root {
+  background-color: var(--note-root);
+  color: var(--note-root-text);
+  box-shadow:
+    0 0 0 3px var(--note-root),
+    0 0 16px var(--note-root),
+    0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
 .note.dimmed {
   opacity: 0.15;
 }

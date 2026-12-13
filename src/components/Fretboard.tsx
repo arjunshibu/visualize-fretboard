@@ -6,17 +6,17 @@ import {
   DOUBLE_FRET_MARKERS,
   getNoteAtPosition,
 } from '../utils/notes';
-import type { Note, Handedness } from '../utils/notes';
+import type { Note, Handedness, Highlight } from '../utils/notes';
 import './Fretboard.css';
 
 interface FretboardProps {
-  selectedNote: Note | null;
+  highlight: Highlight;
   onNoteClick: (note: Note) => void;
   handedness: Handedness;
   tuning: Note[];
 }
 
-export function Fretboard({ selectedNote, onNoteClick, handedness, tuning }: FretboardProps) {
+export function Fretboard({ highlight, onNoteClick, handedness, tuning }: FretboardProps) {
   // Frets 1-24 (the actual frets after the nut)
   const frets = useMemo(() => 
     Array.from({ length: TOTAL_FRETS }, (_, i) => i + 1),
@@ -32,12 +32,14 @@ export function Fretboard({ selectedNote, onNoteClick, handedness, tuning }: Fre
 
   const renderNote = (stringIndex: number, fret: number) => {
     const note = getNoteAtPosition(stringIndex, fret, tuning);
-    const isHighlighted = selectedNote === note;
-    const isDimmed = selectedNote !== null && !isHighlighted;
+    const isHighlighted = highlight !== null &&
+      (highlight.kind === 'note' ? highlight.note === note : highlight.notes.includes(note));
+    const isRoot = highlight?.kind === 'scale' && highlight.root === note;
+    const isDimmed = highlight !== null && !isHighlighted;
 
     return (
       <button
-        className={`note ${isHighlighted ? 'highlighted' : ''} ${isDimmed ? 'dimmed' : ''}`}
+        className={`note ${isHighlighted ? 'highlighted' : ''} ${isRoot ? 'root' : ''} ${isDimmed ? 'dimmed' : ''}`}
         onClick={(e) => {
           e.stopPropagation();
           onNoteClick(note);

@@ -4,6 +4,11 @@ export const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#'
 export type Note = typeof NOTES[number];
 export type Handedness = 'left' | 'right';
 
+export type Highlight =
+  | { kind: 'note'; note: Note }
+  | { kind: 'scale'; root: Note; scaleId: string; notes: Note[] }
+  | null;
+
 // Standard tuning: E A D G B E (from low to high / 6th string to 1st string)
 // Index 0 = 6th string (low E), Index 5 = 1st string (high E)
 export const STANDARD_TUNING: Note[] = ['E', 'A', 'D', 'G', 'B', 'E'];
