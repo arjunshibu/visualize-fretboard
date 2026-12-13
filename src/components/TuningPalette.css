@@ -2,21 +2,19 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
-  padding: var(--spacing-md) var(--spacing-lg);
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
   flex-wrap: wrap;
-  justify-content: center;
+}
+
+.tuning-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 
 .tuning-presets {
   display: flex;
   gap: var(--spacing-sm);
   flex-wrap: wrap;
-  justify-content: center;
-  padding-right: var(--spacing-md);
-  border-right: 1px solid var(--border-color);
 }
 
 .tuning-select-preset {
@@ -77,33 +75,8 @@
     0 0 0 4px var(--note-highlight);
 }
 
-.reset-tuning {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background-color: transparent;
-  color: var(--text-muted);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  font-family: var(--font-primary);
-  font-size: 0.75rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: 
-    color var(--transition-fast),
-    border-color var(--transition-fast),
-    transform var(--transition-fast);
-}
-
-.reset-tuning:hover {
-  color: var(--text-primary);
-  border-color: var(--text-muted);
-}
-
 @media (max-width: 600px) {
   .tuning-palette {
-    padding: var(--spacing-sm) var(--spacing-md);
     gap: var(--spacing-sm);
   }
 
@@ -115,9 +88,5 @@
 
   .tuning-select-preset {
     min-width: 72px;
-  }
-
-  .tuning-presets {
-    padding-right: var(--spacing-sm);
   }
 }

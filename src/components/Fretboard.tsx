@@ -7,16 +7,19 @@ import {
   getNoteAtPosition,
 } from '../utils/notes';
 import type { Note, Handedness, Highlight } from '../utils/notes';
+import { getScaleDegrees } from '../utils/scales';
+import { getChordDegrees } from '../utils/chords';
 import './Fretboard.css';
 
 interface FretboardProps {
   highlight: Highlight;
+  showDegrees: boolean;
   onNoteClick: (note: Note) => void;
   handedness: Handedness;
   tuning: Note[];
 }
 
-export function Fretboard({ highlight, onNoteClick, handedness, tuning }: FretboardProps) {
+export function Fretboard({ highlight, showDegrees, onNoteClick, handedness, tuning }: FretboardProps) {
   // Frets 1-24 (the actual frets after the nut)
   const frets = useMemo(() => 
     Array.from({ length: TOTAL_FRETS }, (_, i) => i + 1),
@@ -30,12 +33,25 @@ export function Fretboard({ highlight, onNoteClick, handedness, tuning }: Fretbo
     []
   );
 
+  const getDegreeLabel = (note: Note): string | null => {
+    if (highlight?.kind === 'scale') {
+      const idx = highlight.notes.indexOf(note);
+      return idx === -1 ? null : getScaleDegrees(highlight.scaleId)[idx];
+    }
+    if (highlight?.kind === 'chord') {
+      const idx = highlight.notes.indexOf(note);
+      return idx === -1 ? null : getChordDegrees(highlight.chordId)[idx];
+    }
+    return null;
+  };
+
   const renderNote = (stringIndex: number, fret: number) => {
     const note = getNoteAtPosition(stringIndex, fret, tuning);
     const isHighlighted = highlight !== null &&
       (highlight.kind === 'note' ? highlight.note === note : highlight.notes.includes(note));
-    const isRoot = highlight?.kind === 'scale' && highlight.root === note;
+    const isRoot = (highlight?.kind === 'scale' || highlight?.kind === 'chord') && highlight.root === note;
     const isDimmed = highlight !== null && !isHighlighted;
+    const label = (showDegrees && isHighlighted) ? getDegreeLabel(note) : null;
 
     return (
       <button
@@ -46,7 +62,7 @@ export function Fretboard({ highlight, onNoteClick, handedness, tuning }: Fretbo
         }}
         aria-label={`${note} on string ${stringIndex + 1}, fret ${fret}`}
       >
-        {note}
+        {label ?? note}
       </button>
     );
   };

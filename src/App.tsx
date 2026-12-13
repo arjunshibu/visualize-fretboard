@@ -1,35 +1,64 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTheme } from './hooks/useTheme';
 import { useHandedness } from './hooks/useHandedness';
+import { useShowDegrees } from './hooks/useShowDegrees';
 import { Fretboard } from './components/Fretboard';
 import { NotePalette } from './components/NotePalette';
 import { TuningPalette } from './components/TuningPalette';
 import { ScalePalette } from './components/ScalePalette';
+import { ChordPalette } from './components/ChordPalette';
+import { DiatonicChordsPalette } from './components/DiatonicChordsPalette';
 import { useTuning } from './hooks/useTuning';
 import type { Note, Highlight } from './utils/notes';
 import { getScaleNotes } from './utils/scales';
+import { getChordNotes } from './utils/chords';
 import './App.css';
 
 function App() {
   const { theme, toggleTheme } = useTheme();
   const { handedness, setHandedness } = useHandedness();
-  const { tuning, setStringTuning, resetTuning, applyTuning } = useTuning();
+  const { tuning, presetId, presetRoot, setStringTuning, applyTuning } = useTuning();
   const [highlight, setHighlight] = useState<Highlight>(null);
+  const { showDegrees, setShowDegrees } = useShowDegrees();
+  // The last scale picked in the Scale palette, kept around independently of
+  // `highlight` so the diatonic chords panel stays visible (and usable) even
+  // after a chord picked from it takes over the fretboard highlight.
+  const [activeScale, setActiveScale] = useState<{ root: Note; scaleId: string } | null>(null);
 
   const handleNoteClick = useCallback((note: Note) => {
+    setActiveScale(null);
     setHighlight(prev => (prev?.kind === 'note' && prev.note === note) ? null : { kind: 'note', note });
   }, []);
 
   const handleScaleChange = useCallback((root: Note, scaleId: string | null) => {
     if (!scaleId) {
+      setActiveScale(null);
       setHighlight(null);
       return;
     }
+    setActiveScale({ root, scaleId });
     setHighlight({ kind: 'scale', root, scaleId, notes: getScaleNotes(root, scaleId) });
+  }, []);
+
+  const handleChordChange = useCallback((root: Note, chordId: string | null) => {
+    setActiveScale(null);
+    if (!chordId) {
+      setHighlight(null);
+      return;
+    }
+    setHighlight({ kind: 'chord', root, chordId, notes: getChordNotes(root, chordId) });
+  }, []);
+
+  // Picking a chord from the diatonic chords panel keeps the originating
+  // scale active (unlike picking one from the Chord palette directly), so
+  // the panel stays usable for picking other chords from that same scale.
+  const handleDiatonicChordSelect = useCallback((root: Note, chordId: string) => {
+    setHighlight({ kind: 'chord', root, chordId, notes: getChordNotes(root, chordId) });
   }, []);
 
   const clearSelection = useCallback(() => {
     setHighlight(null);
+    setActiveScale(null);
   }, []);
 
   // Keyboard shortcuts
@@ -53,6 +82,15 @@ function App() {
         </div>
         
         <div className="controls">
+          <TuningPalette
+            tuning={tuning}
+            presetId={presetId}
+            presetRoot={presetRoot}
+            onTuningChange={setStringTuning}
+            onApplyTuning={applyTuning}
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+          />
+
           <div className="control-group">
             <label htmlFor="handedness" className="control-label">Orientation</label>
             <select
@@ -66,6 +104,16 @@ function App() {
             </select>
           </div>
           
+          <div className="control-group">
+            <label htmlFor="show-degrees" className="control-label">Degrees</label>
+            <input
+              id="show-degrees"
+              type="checkbox"
+              checked={showDegrees}
+              onChange={(e) => setShowDegrees(e.target.checked)}
+            />
+          </div>
+
           <button
             onClick={toggleTheme}
             className="theme-toggle"
@@ -96,6 +144,7 @@ function App() {
         <div className="fretboard-container">
           <Fretboard
             highlight={highlight}
+            showDegrees={showDegrees}
             onNoteClick={handleNoteClick}
             handedness={handedness}
             tuning={tuning}
@@ -109,24 +158,35 @@ function App() {
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           />
 
-          <ScalePalette
-            activeScaleId={highlight?.kind === 'scale' ? highlight.scaleId : null}
-            onChange={handleScaleChange}
-            onClick={(e: React.MouseEvent) => e.stopPropagation()}
-          />
+          <div className="scale-chord-row">
+            <ScalePalette
+              activeScaleId={activeScale?.scaleId ?? null}
+              onChange={handleScaleChange}
+              onClick={(e: React.MouseEvent) => e.stopPropagation()}
+            />
 
-          <TuningPalette
-            tuning={tuning}
-            onTuningChange={setStringTuning}
-            onApplyTuning={applyTuning}
-            onReset={resetTuning}
-            onClick={(e: React.MouseEvent) => e.stopPropagation()}
-          />
+            <ChordPalette
+              activeChordId={highlight?.kind === 'chord' ? highlight.chordId : null}
+              onChange={handleChordChange}
+              onClick={(e: React.MouseEvent) => e.stopPropagation()}
+            />
+          </div>
+
+          {activeScale ? (
+            <DiatonicChordsPalette
+              root={activeScale.root}
+              scaleId={activeScale.scaleId}
+              activeChordRoot={highlight?.kind === 'chord' ? highlight.root : null}
+              activeChordId={highlight?.kind === 'chord' ? highlight.chordId : null}
+              onChordSelect={handleDiatonicChordSelect}
+              onClick={(e: React.MouseEvent) => e.stopPropagation()}
+            />
+          ) : (
+            <p className="hint">
+              Click any note, or pick a scale or chord, to highlight its positions • Press <kbd>Esc</kbd> to clear
+            </p>
+          )}
         </div>
-
-        <p className="hint">
-          Click any note or pick a scale to highlight its positions • Press <kbd>Esc</kbd> to clear
-        </p>
       </main>
     </div>
   );

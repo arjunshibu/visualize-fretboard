@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-
-export type Handedness = 'right' | 'left';
+import type { Handedness } from '../utils/notes';
 
 export function useHandedness() {
   const [handedness, setHandedness] = useState<Handedness>(() => {

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { NOTES } from '../utils/notes';
 import type { Note } from '../utils/notes';
 import { TUNING_FAMILIES, buildTuning } from '../utils/tunings';
@@ -6,13 +5,14 @@ import './TuningPalette.css';
 
 interface TuningPaletteProps {
   tuning: Note[];
+  presetId: string;
+  presetRoot: Note | null;
   onTuningChange: (stringIndex: number, note: Note) => void;
-  onApplyTuning: (notes: Note[]) => void;
-  onReset: () => void;
+  onApplyTuning: (notes: Note[], presetId: string, presetRoot: Note) => void;
   onClick?: (e: React.MouseEvent) => void;
 }
 
-export function TuningPalette({ tuning, onTuningChange, onApplyTuning, onReset, onClick }: TuningPaletteProps) {
+export function TuningPalette({ tuning, presetId, presetRoot, onTuningChange, onApplyTuning, onClick }: TuningPaletteProps) {
   // Strings are 1-indexed for display (1 is high E, 6 is low E)
   // Our internal index 0 is low E (6th string), 5 is high E (1st string)
   const stringsDisplay = [
@@ -24,29 +24,24 @@ export function TuningPalette({ tuning, onTuningChange, onApplyTuning, onReset, 
     { label: '1', index: 5 },
   ];
 
-  const [familyId, setFamilyId] = useState(TUNING_FAMILIES[0].id);
-  const [rootNote, setRootNote] = useState<Note>(TUNING_FAMILIES[0].defaultRoot);
-
-  const applyPreset = (nextFamilyId: string, nextRoot: Note) => {
-    const family = TUNING_FAMILIES.find(f => f.id === nextFamilyId) ?? TUNING_FAMILIES[0];
-    onApplyTuning(buildTuning(family, nextRoot));
-  };
-
   const handleFamilyChange = (nextFamilyId: string) => {
-    const family = TUNING_FAMILIES.find(f => f.id === nextFamilyId) ?? TUNING_FAMILIES[0];
-    setFamilyId(nextFamilyId);
-    setRootNote(family.defaultRoot);
-    applyPreset(nextFamilyId, family.defaultRoot);
+    const family = TUNING_FAMILIES.find(f => f.id === nextFamilyId);
+    if (!family) return;
+    const root = presetRoot ?? family.defaultRoot;
+    onApplyTuning(buildTuning(family, root), family.id, root);
   };
 
   const handleRootChange = (nextRoot: Note) => {
-    setRootNote(nextRoot);
-    applyPreset(familyId, nextRoot);
+    const family = TUNING_FAMILIES.find(f => f.id === presetId);
+    if (!family) return;
+    onApplyTuning(buildTuning(family, nextRoot), family.id, nextRoot);
   };
+
+  const isCustom = presetId === 'custom';
 
   return (
     <div className="tuning-palette" onClick={onClick}>
-      <span className="palette-label">Tuning</span>
+      <span className="tuning-label">Tuning</span>
 
       <div className="tuning-presets">
         <div className="tuning-string">
@@ -54,9 +49,10 @@ export function TuningPalette({ tuning, onTuningChange, onApplyTuning, onReset, 
           <select
             id="tuning-family"
             className="tuning-select tuning-select-preset"
-            value={familyId}
+            value={presetId}
             onChange={(e) => handleFamilyChange(e.target.value)}
           >
+            <option value="custom" disabled>Custom</option>
             {TUNING_FAMILIES.map(family => (
               <option key={family.id} value={family.id}>{family.label}</option>
             ))}
@@ -68,9 +64,11 @@ export function TuningPalette({ tuning, onTuningChange, onApplyTuning, onReset, 
           <select
             id="tuning-root"
             className="tuning-select tuning-select-preset"
-            value={rootNote}
+            value={presetRoot ?? ''}
+            disabled={isCustom}
             onChange={(e) => handleRootChange(e.target.value as Note)}
           >
+            {isCustom && <option value="">—</option>}
             {NOTES.map(note => (
               <option key={note} value={note}>{note}</option>
             ))}
@@ -95,17 +93,6 @@ export function TuningPalette({ tuning, onTuningChange, onApplyTuning, onReset, 
           </div>
         ))}
       </div>
-      <button className="reset-tuning" title="Reset Tuning" aria-label="Reset Tuning" onClick={(e) => {
-        e.stopPropagation();
-        setFamilyId(TUNING_FAMILIES[0].id);
-        setRootNote(TUNING_FAMILIES[0].defaultRoot);
-        onReset();
-      }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-          <path d="M3 3v5h5" />
-        </svg>
-      </button>
     </div>
   );
 }

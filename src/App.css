@@ -9,6 +9,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
   padding: var(--spacing-md) var(--spacing-xl);
   background-color: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
@@ -36,6 +38,7 @@
 .controls {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--spacing-lg);
 }
 
@@ -106,7 +109,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   padding: var(--spacing-xl);
   gap: var(--spacing-lg);
 }
@@ -123,15 +126,24 @@
   width: 100%;
 }
 
-.placeholder {
-  color: var(--text-muted);
-  font-style: italic;
-  text-align: center;
-  padding: var(--spacing-xl);
+.scale-chord-row {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.scale-chord-row > * {
+  flex: 0 0 auto;
 }
 
 /* Hint */
 .hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 108px;
   font-size: 0.95rem;
   color: var(--text-muted);
   text-align: center;
