@@ -14,12 +14,15 @@ import './Fretboard.css';
 interface FretboardProps {
   highlight: Highlight;
   showDegrees: boolean;
+  // Inclusive fret ranges (applied to every string) a selected CAGED/box
+  // position restricts highlighting to. Null means no restriction.
+  cagedRanges: [number, number][] | null;
   onNoteClick: (note: Note) => void;
   handedness: Handedness;
   tuning: Note[];
 }
 
-export function Fretboard({ highlight, showDegrees, onNoteClick, handedness, tuning }: FretboardProps) {
+export function Fretboard({ highlight, showDegrees, cagedRanges, onNoteClick, handedness, tuning }: FretboardProps) {
   // Frets 1-24 (the actual frets after the nut)
   const frets = useMemo(() => 
     Array.from({ length: TOTAL_FRETS }, (_, i) => i + 1),
@@ -45,11 +48,14 @@ export function Fretboard({ highlight, showDegrees, onNoteClick, handedness, tun
     return null;
   };
 
+  const isWithinCagedRanges = (fret: number) =>
+    !cagedRanges || cagedRanges.some(([min, max]) => fret >= min && fret <= max);
+
   const renderNote = (stringIndex: number, fret: number) => {
     const note = getNoteAtPosition(stringIndex, fret, tuning);
-    const isHighlighted = highlight !== null &&
+    const isHighlighted = highlight !== null && isWithinCagedRanges(fret) &&
       (highlight.kind === 'note' ? highlight.note === note : highlight.notes.includes(note));
-    const isRoot = (highlight?.kind === 'scale' || highlight?.kind === 'chord') && highlight.root === note;
+    const isRoot = (highlight?.kind === 'scale' || highlight?.kind === 'chord') && highlight.root === note && isWithinCagedRanges(fret);
     const isDimmed = highlight !== null && !isHighlighted;
     const label = (showDegrees && isHighlighted) ? getDegreeLabel(note) : null;
 

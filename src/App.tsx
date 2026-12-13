@@ -12,6 +12,7 @@ import { useTuning } from './hooks/useTuning';
 import type { Note, Highlight } from './utils/notes';
 import { getScaleNotes } from './utils/scales';
 import { getChordNotes } from './utils/chords';
+import { CAGED_SCALE_IDS, getCagedBoxFretRanges } from './utils/caged';
 import './App.css';
 
 function App() {
@@ -24,13 +25,19 @@ function App() {
   // `highlight` so the diatonic chords panel stays visible (and usable) even
   // after a chord picked from it takes over the fretboard highlight.
   const [activeScale, setActiveScale] = useState<{ root: Note; scaleId: string } | null>(null);
+  // CAGED/box position restriction, only meaningful while a pentatonic scale
+  // is highlighted; reset whenever the scale/root changes since box
+  // boundaries depend on both.
+  const [cagedBox, setCagedBox] = useState<number | null>(null);
 
   const handleNoteClick = useCallback((note: Note) => {
     setActiveScale(null);
+    setCagedBox(null);
     setHighlight(prev => (prev?.kind === 'note' && prev.note === note) ? null : { kind: 'note', note });
   }, []);
 
   const handleScaleChange = useCallback((root: Note, scaleId: string | null) => {
+    setCagedBox(null);
     if (!scaleId) {
       setActiveScale(null);
       setHighlight(null);
@@ -42,6 +49,7 @@ function App() {
 
   const handleChordChange = useCallback((root: Note, chordId: string | null) => {
     setActiveScale(null);
+    setCagedBox(null);
     if (!chordId) {
       setHighlight(null);
       return;
@@ -59,6 +67,7 @@ function App() {
   const clearSelection = useCallback(() => {
     setHighlight(null);
     setActiveScale(null);
+    setCagedBox(null);
   }, []);
 
   // Keyboard shortcuts
@@ -145,6 +154,11 @@ function App() {
           <Fretboard
             highlight={highlight}
             showDegrees={showDegrees}
+            cagedRanges={
+              highlight?.kind === 'scale' && cagedBox !== null && CAGED_SCALE_IDS.includes(highlight.scaleId)
+                ? getCagedBoxFretRanges(highlight.root, highlight.scaleId, cagedBox, tuning)
+                : null
+            }
             onNoteClick={handleNoteClick}
             handedness={handedness}
             tuning={tuning}
@@ -162,6 +176,8 @@ function App() {
             <ScalePalette
               activeScaleId={activeScale?.scaleId ?? null}
               onChange={handleScaleChange}
+              cagedBox={cagedBox}
+              onCagedBoxChange={setCagedBox}
               onClick={(e: React.MouseEvent) => e.stopPropagation()}
             />
 
@@ -172,7 +188,7 @@ function App() {
             />
           </div>
 
-          {activeScale ? (
+          {activeScale && !CAGED_SCALE_IDS.includes(activeScale.scaleId) ? (
             <DiatonicChordsPalette
               root={activeScale.root}
               scaleId={activeScale.scaleId}
@@ -181,6 +197,10 @@ function App() {
               onChordSelect={handleDiatonicChordSelect}
               onClick={(e: React.MouseEvent) => e.stopPropagation()}
             />
+          ) : activeScale && CAGED_SCALE_IDS.includes(activeScale.scaleId) ? (
+            <p className="hint">
+              Pick a Position (1-5) in the Scale palette to focus on one CAGED position
+            </p>
           ) : (
             <p className="hint">
               Click any note, or pick a scale or chord, to highlight its positions • Press <kbd>Esc</kbd> to clear
