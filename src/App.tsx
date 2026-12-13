@@ -182,6 +182,7 @@ function App() {
             />
 
             <ChordPalette
+              activeChordRoot={highlight?.kind === 'chord' ? highlight.root : null}
               activeChordId={highlight?.kind === 'chord' ? highlight.chordId : null}
               onChange={handleChordChange}
               onClick={(e: React.MouseEvent) => e.stopPropagation()}

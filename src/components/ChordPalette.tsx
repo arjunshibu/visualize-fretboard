@@ -6,9 +6,10 @@ import './ChordPalette.css';
 
 interface ChordPaletteProps {
   // The chord currently highlighted on the fretboard, or null if none/cleared.
-  // Drives the Quality select so it never shows a selection that isn't
-  // actually active (which would stop the browser from re-firing onChange
-  // when the same option is picked again).
+  // Drives the Key and Quality selects so they never show a selection that
+  // isn't actually active (which would stop the browser from re-firing
+  // onChange when the same option is picked again).
+  activeChordRoot: Note | null;
   activeChordId: string | null;
   onChange: (root: Note, chordId: string | null) => void;
   onClick?: (e: React.MouseEvent) => void;
@@ -16,12 +17,13 @@ interface ChordPaletteProps {
 
 const NONE = 'none';
 
-export function ChordPalette({ activeChordId, onChange, onClick }: ChordPaletteProps) {
-  const [root, setRoot] = useState<Note>('C');
+export function ChordPalette({ activeChordRoot, activeChordId, onChange, onClick }: ChordPaletteProps) {
+  const [fallbackRoot, setFallbackRoot] = useState<Note>('C');
+  const root = activeChordRoot ?? fallbackRoot;
   const chordId = activeChordId ?? NONE;
 
   const handleRootChange = (nextRoot: Note) => {
-    setRoot(nextRoot);
+    setFallbackRoot(nextRoot);
     if (chordId !== NONE) {
       onChange(nextRoot, chordId);
     }
