@@ -10,6 +10,19 @@
   justify-content: center;
 }
 
+.tuning-presets {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-right: var(--spacing-md);
+  border-right: 1px solid var(--border-color);
+}
+
+.tuning-select-preset {
+  min-width: 96px;
+}
+
 .tuning-controls {
   display: flex;
   gap: var(--spacing-sm);
@@ -98,5 +111,13 @@
     min-width: 32px;
     font-size: 0.75rem;
     padding: 6px 2px;
+  }
+
+  .tuning-select-preset {
+    min-width: 72px;
+  }
+
+  .tuning-presets {
+    padding-right: var(--spacing-sm);
   }
 }

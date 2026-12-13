@@ -33,5 +33,9 @@ export function useTuning() {
     setTuning([...STANDARD_TUNING]);
   };
 
-  return { tuning, setStringTuning, resetTuning };
+  const applyTuning = (notes: Note[]) => {
+    setTuning(notes);
+  };
+
+  return { tuning, setStringTuning, resetTuning, applyTuning };
 }

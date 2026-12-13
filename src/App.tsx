@@ -11,7 +11,7 @@ import './App.css';
 function App() {
   const { theme, toggleTheme } = useTheme();
   const { handedness, setHandedness } = useHandedness();
-  const { tuning, setStringTuning, resetTuning } = useTuning();
+  const { tuning, setStringTuning, resetTuning, applyTuning } = useTuning();
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
 
   const handleNoteClick = useCallback((note: Note) => {
@@ -102,6 +102,7 @@ function App() {
           <TuningPalette
             tuning={tuning}
             onTuningChange={setStringTuning}
+            onApplyTuning={applyTuning}
             onReset={resetTuning}
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           />
